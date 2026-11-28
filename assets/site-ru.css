@@ -316,7 +316,8 @@
 .ev.paper-open.go, .go .ev.paper-open { animation: appear .3s var(--ease-out) both; }
 .ev.msg-fly { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
 .ev.msg-fly.go, .go .ev.msg-fly { animation: msgfly .3s var(--ease-in) both; }
-@keyframes msgfly { 0% { opacity: 1; transform: none; } 85% { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(.25); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.2); } }
+@keyframes msgfly { 0% { opacity: 1; visibility: visible; transform: none; } 85% { opacity: 1; visibility: visible; transform: translate(var(--dx), var(--dy)) scale(.25); } 100% { opacity: 0; visibility: hidden; transform: translate(var(--dx), var(--dy)) scale(.2); } }
+.ev.msg-fly { visibility: hidden; } /* конечный кадр: сообщение доставлено, на сцене его нет (и без анимации, и для замера кегля) */
 
 /* тапаемый объект пульсирует один раз, когда экран открылся */
 .live .tap.pulse:not(.used) { animation: pulse .9s var(--ease-out) .4s 1 both; transform-box: fill-box; transform-origin: 50% 50%; }
@@ -693,3 +694,4 @@ code.nw { white-space: nowrap; }
   .slot3-n { width: 30px; height: 30px; }
 }
 
+.btn.primary[disabled] { background: var(--paper); }   /* после хода жёлтая гаснет: жёлтое - то, что нажимать сейчас */

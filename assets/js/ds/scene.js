@@ -256,7 +256,7 @@ export function bubbleLines(cx, y, lines, tail, opt = {}) {
 // spec: {duo: true, hero, hero2, agent, say: [id], sayTap: {text, tap}, lineOn, prompt: id, sent}
 export function duoHeight(spec) {
   if (spec.say) return Math.max(160, (spec.say.length + (spec.sayTap ? 1 : 0)) * 28 + 14 + 4 + 140);
-  if (spec.prompt) return 232;
+  if (spec.prompt && !spec.sent) return 232; // после отправки полей нет - полоса сжимается
   return 160;
 }
 function duo(spec, t, H, opt) {
