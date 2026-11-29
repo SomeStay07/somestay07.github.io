@@ -505,7 +505,7 @@ html:not(.js) button, html:not(.js) [data-js] { display: none !important; }
 .stage { width: 100%; max-width: 460px; height: auto; }
 
 /* поповер миниатюры коммита */
-.pop { position: fixed; z-index: 8; padding: var(--sp-2); width: 230px; }
+.pop { position: static; margin: var(--sp-2) auto 0; padding: var(--sp-2); width: min(240px, 100%); }   /* в потоке под полосой мира: не перекрывает действие и панель */
 .pop[hidden] { display: none; }
 .pop svg { width: 100%; height: auto; }
 .pop p { margin: var(--sp-1) 0 0; font-size: var(--fs-small); }
@@ -728,3 +728,4 @@ summary > .mk::after { width: 2px; height: 10px; margin: -5px 0 0 -1px; }
 details[open] > summary > .mk::after { display: none; }
 details > summary:has(> .mk):hover { color: var(--ink); }
 details > summary:has(> .mk):active > .mk { transform: scale(.88); }
+.nw { white-space: nowrap; }   /* стрелка тизера с предыдущим словом не рвётся */

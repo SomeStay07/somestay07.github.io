@@ -66,6 +66,7 @@ let friend = null;
 function show(id, { push = false, focus = true } = {}) {
   if (!SC.has(id)) id = D.start;
   finish();
+  closePop();
   clearTimeout(idleTimer);
   if (push) history.pushState({ s: id }, '', '#s-' + id);
   $$('.screen').forEach((s) => { const on = s.dataset.screen === id; s.classList.toggle('on', on); s.classList.toggle('live', on); s.classList.toggle('offscreen', !on); });
@@ -318,30 +319,27 @@ function fillResult(sc, sec) {
     $$('[data-share-tg]', box).forEach((a) => { a.href = a.href.replace(/url=[^&]+/, 'url=' + encodeURIComponent(url)); });
     $$('[data-share-vk]', box).forEach((a) => { a.href = a.href.replace(/url=[^&]+/, 'url=' + encodeURIComponent(url)); });
   }
-  const tz = $('[data-teaser]', sec); if (tz && P.bet) tz.setAttribute('href', tz.getAttribute('href').replace(/(&b=[ABC])?$/, '&b=' + P.bet));
+  // свой тизер "Проверь, вернёшь ли ты вечер" ведёт без &b=: &b= только в кнопках "поделиться" и "Скопировать"
   const nat = $('[data-share]', sec); if (nat && !navigator.share) nat.hidden = true;
   const img = $('img.card-img', sec); if (img) img.src = P.clean === 'self' ? img.dataset.cardSelf : img.dataset.cardPlain; // картинка "прошёл сам"
   if (P.ask != null) $('[data-ask-react]', sec).hidden = false;
 }
 
 // ---------- миниатюра коммита ----------
+let popFor = null; // какая точка открыла поповер (второй тап по ней закрывает)
 function popSite(el, files, caption) {
   const pop = $('[data-pop]');
+  const key = (el.closest('[data-world]')?.dataset.world || '') + ':' + el.dataset.commit;
+  if (!pop.hidden && popFor === key) { closePop(); return; }   // второй тап по той же точке - закрыть
   pop.innerHTML = `<svg viewBox="-30 0 260 150" aria-hidden="true">${laptop(0, 6, siteOf(files))}</svg><p></p>`; // svg из своих функций, текст - textContent
   pop.querySelector('p').textContent = caption;
-  const r = el.getBoundingClientRect();
+  // в потоке, сразу под полосой мира с этой точкой: ничего не перекрывает, со скроллом не едет
+  const fig = el.closest('[data-world]') || el.closest('.scene');
+  fig.appendChild(pop);
   pop.hidden = false;
-  // под точкой; не влезает - справа; сверху только в последнюю очередь
-  const pw = pop.offsetWidth, ph = pop.offsetHeight;
-  let left = r.left + r.width / 2 - pw / 2, top = r.bottom + 8;
-  if (top + ph > innerHeight - 8) {
-    if (r.right + 12 + pw <= innerWidth - 8) { left = r.right + 12; top = r.top + r.height / 2 - ph / 2; }
-    else top = r.top - ph - 8;
-  }
-  pop.style.left = Math.max(8, Math.min(innerWidth - pw - 8, left)) + 'px';
-  pop.style.top = Math.max(8, Math.min(innerHeight - ph - 8, top)) + 'px';
+  popFor = key;
 }
-const closePop = () => { const p = $('[data-pop]'); if (p && !p.hidden) p.hidden = true; };
+function closePop() { const p = $('[data-pop]'); if (p && !p.hidden) { p.hidden = true; popFor = null; } }
 
 // ---------- моргание: в покое только оно, 2-6 с ----------
 function blink(sec) {
@@ -375,7 +373,8 @@ function onClick(e) {
   }
   if (!cur) return;
   const sc = SC.get(cur), sec = sectionOf(cur), m = M(cur);
-  if (!sec.contains(e.target)) { if (!e.target.closest('[data-tap]') && !e.target.closest('[data-pop]')) closePop(); return; }
+  if (!e.target.closest('[data-tap="commit"]')) closePop(); // любой тап мимо точки закрывает поповер
+  if (!sec.contains(e.target)) return;
   const bet = e.target.closest('[data-bet]');
   if (bet) { pickBet(sc, sec, m, bet.dataset.bet); return; }
   const act = e.target.closest('[data-act]');
@@ -433,6 +432,7 @@ function boot() {
   initTheme(); initMenu(); initBanner();
   document.addEventListener('click', onClick);
   document.addEventListener('keydown', onKey);
+  addEventListener('scroll', () => closePop(), { passive: true });
   const onNav = () => { // назад/вперёд браузера, ручная правка адреса; неизвестный id -> начало главы
     const h = parseHash(location.hash);
     if (h?.friend) friend = h.friend;
