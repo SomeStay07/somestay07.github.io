@@ -50,3 +50,11 @@ export async function copyText(text, el) {
     return false;
   }
 }
+
+// знак раскрытия у <summary>: "+" закрыто, "-" открыто (разметка ставит "+", без JS знак остаётся "+")
+document.addEventListener('toggle', (e) => {
+  const d = e.target;
+  if (!(d instanceof HTMLDetailsElement)) return;
+  const mk = d.querySelector(':scope > summary [data-mk]');
+  if (mk) mk.textContent = d.open ? '-' : '+';
+}, true);

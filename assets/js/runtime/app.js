@@ -101,6 +101,8 @@ function enter(sc, sec, m) {
     $$('[data-pass]', sec).forEach((p) => { p.hidden = p.dataset.pass !== P.clean; });
   }
   if (sc.mode === 'result') fillResult(sc, sec);
+  const anchor = $('[data-sc-anchor]', sec);
+  if (anchor) requestAnimationFrame(() => { const b = $('[data-sc-right] [data-act]', sec); anchor.hidden = !b || m.done.length > 0 || b.getBoundingClientRect().top < innerHeight - 40; });
   if (sc.idleHint && !m.done.length) {
     idleTimer = setTimeout(() => { if (cur === sc.id && !m.done.length) $('[data-idle]', sec).hidden = false; }, sc.idleHint.ms);
   }
@@ -144,7 +146,8 @@ function syncService(sc, sec, m) {
     hb.classList.toggle('on', m.hint < n);   // после 3 из 3 гаснет
     hb.textContent = t('ui.hint').replace('{n}', String(Math.min(m.hint + 1, n))).replace('{m}', String(n));
   }
-  $('[data-svc="solve"]', sec)?.classList.toggle('on', !!sc.solution && (m.hint >= 2 || m.fails >= 2) && !(m.outcome && m.outcome.win));
+  if (sc.solution && (m.hint >= 2 || m.fails >= 2)) m.solveShown = true;   // показали один раз - остаётся до победы
+  $('[data-svc="solve"]', sec)?.classList.toggle('on', !!sc.solution && !!m.solveShown && !(m.outcome && m.outcome.win));
   const ready = isReady(sc, m);
   $$('[data-teaser]', sec).forEach((a) => a.classList.toggle('wait', !ready));
   $$('[data-skip]', sec).forEach((a) => a.classList.toggle('on', !ready));
@@ -288,8 +291,8 @@ function give(sc, sec, m, { solved = false } = {}) {
   P.grid = (P.grid || '') + (win ? '■' : '□');
   if (win) P.short = m.fill.map((f, i) => t(sc.slots[i].tiles.find((x) => x.id === f).label)).join(' ');
   save();
+  // подсказка 1 после исхода говорит про его ошибку; уже взятые подсказки не сбрасываются (счётчик не возвращается к "1 из 3")
   m.hintList = oc.hint ? [oc.hint, sc.hints[1], sc.hints[2]] : sc.hints;
-  m.hint = 0;
   $('[data-hint-out]', sec).textContent = '';
   const hero = oc.reaction === 'straighten' ? 'coder:straight:nosave' : oc.reaction === 'squash' ? 'coder:squash:nosave' : 'coder:think:nosave';
   drawSlots(sc, sec, m);
@@ -305,6 +308,9 @@ function fillResult(sc, sec) {
   const gp = $('[data-grid-phrase]', sec); if (gp) gp.textContent = P.grid || '';
   const short = $('[data-short]', sec); if (short) { short.textContent = P.short || ''; short.hidden = !P.short; }
   const gl = $('[data-gridline]', sec); if (gl) gl.hidden = !P.bet && !P.grid;
+  const gbw = $('[data-gridbet-wrap]', sec); if (gbw) gbw.hidden = !P.bet;
+  const gpw = $('[data-gridphrase-wrap]', sec); if (gpw) gpw.hidden = !P.grid;
+  const cap = $('[data-pic-caption]', sec); if (cap && !matchMedia('(pointer: coarse)').matches) cap.textContent = cap.dataset.desk; // компьютер: правый клик
   const box = $('[data-challenge]', sec);
   if (box && P.bet) {
     const url = box.dataset.challenge + '&b=' + P.bet;
@@ -325,9 +331,15 @@ function popSite(el, files, caption) {
   pop.querySelector('p').textContent = caption;
   const r = el.getBoundingClientRect();
   pop.hidden = false;
-  const pw = pop.offsetWidth;
-  pop.style.left = Math.max(8, Math.min(innerWidth - pw - 8, r.left + r.width / 2 - pw / 2)) + 'px';
-  pop.style.top = Math.max(8, r.top - pop.offsetHeight - 8) + 'px';
+  // под точкой; не влезает - справа; сверху только в последнюю очередь
+  const pw = pop.offsetWidth, ph = pop.offsetHeight;
+  let left = r.left + r.width / 2 - pw / 2, top = r.bottom + 8;
+  if (top + ph > innerHeight - 8) {
+    if (r.right + 12 + pw <= innerWidth - 8) { left = r.right + 12; top = r.top + r.height / 2 - ph / 2; }
+    else top = r.top - ph - 8;
+  }
+  pop.style.left = Math.max(8, Math.min(innerWidth - pw - 8, left)) + 'px';
+  pop.style.top = Math.max(8, Math.min(innerHeight - ph - 8, top)) + 'px';
 }
 const closePop = () => { const p = $('[data-pop]'); if (p && !p.hidden) p.hidden = true; };
 

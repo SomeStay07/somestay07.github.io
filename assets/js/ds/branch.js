@@ -11,6 +11,9 @@
 import { K, W2, W3, f1, SK, LN, MT, rr } from './svg.js';
 
 const SH = { w: 22, h: 28 };
+// подпись ветки от центра точки: r 11 + обводка, точка при "глотке" растягивается до 1.24 по x (~15 px) и лист в ней -
+// между ними и первой буквой остаётся ~11 px воздуха в любом кадре (01.9: лист прижимался к "backup" при +16)
+export const NAME_DX = 26;
 // один лист: три строки текста серым, как scene.sheets, только мельче
 function sheet(x, y, r = 0) {
   return `<g transform="rotate(${r} ${f1(x + SH.w / 2)} ${f1(y + SH.h / 2)})">${SK(rr(x, y, SH.w, SH.h, 2), K.paper, W2)}` +
@@ -58,7 +61,7 @@ export function branchGrow(baseX, baseY, bx, by, name = '', opt = {}) {
   let g = `<g class="ev bg-line${main ? ' flat' : ''}">${LN(d, col, W3)}</g>`;
   const n = opt.sheets && opt.from ? opt.sheets : 0, sd = opt.sheetsDelay ?? 450, arrive = sd + (n - 1) * 60 + 440;
   g += `<g class="ev bg-dot${n ? '' : ' no-gulp'}"${n ? ` style="animation-delay:250ms,${arrive}ms"` : ''}><circle cx="${f1(bx)}" cy="${f1(by)}" r="11" style="fill:${opt.fill || K.paper};stroke:${col};stroke-width:${W2}"/></g>`;
-  if (name) g += `<g class="ev bg-name">${MT(bx + 16, by + 6, name, 18, 'start', col)}</g>`;
+  if (name) g += `<g class="ev bg-name">${MT(bx + NAME_DX, by + 6, name, 18, 'start', col)}</g>`;
   if (opt.label) g += `<g class="ev bg-name">${opt.label}</g>`; // готовая подпись под точкой (HT из scene), появляется с именем
   if (n) g += sheetsInto(opt.from, [bx, by], n, { delay: sd, desk: opt.desk });
   return g;

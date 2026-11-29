@@ -47,7 +47,7 @@ export function tiles(slotIndex, list, { on = false } = {}) {
 
 // фишка "что сделал агент": свёрнута по умолчанию
 export function chip(ui, cmd, note) {
-  return `<details class="chip"><summary>${esc(ui.agentDid)}</summary><pre class="term"><code>${esc(cmd)}</code></pre>` +
+  return `<details class="chip"><summary><span class="mk" aria-hidden="true" data-mk>+</span> ${esc(ui.agentDid)}</summary><pre class="term"><code>${esc(cmd)}</code></pre>` +
     (note ? `<p class="note">${esc(note)}</p>` : '') + `</details>`;
 }
 // реплика агента (длинная - всегда Golos, не рукописный)

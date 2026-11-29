@@ -695,3 +695,36 @@ code.nw { white-space: nowrap; }
 }
 
 .btn.primary[disabled] { background: var(--paper); }   /* после хода жёлтая гаснет: жёлтое - то, что нажимать сейчас */
+
+/* ---------- компьютер: вертикальный ритм под окно 1440x900 (плейтест 01, 29.11) ----------
+   Главное действие и тизер 01.1, 01.3, 01.9 должны помещаться над сгибом. Телефон не трогаем: правила только от 761 px.
+   Одиночный мир сужен до 500 px (масштаб 1.19, у телефона .85) - сцена ниже на 46 px, кегли в SVG выше канона. */
+@media (min-width: 761px) {
+  .screen { padding-top: var(--sp-3); padding-bottom: var(--sp-5); }
+  .screen .meta { margin-bottom: 0; }
+  .screen .mode { margin-bottom: 0; }
+  .screen h1, .screen h2 { margin-bottom: var(--sp-2); }
+  .screen > .scene { margin: var(--sp-2) 0; }
+  .screen.l-story > .scene.n1 > .world { max-width: 500px; }
+  .screen > .tz { margin-top: var(--sp-3); }
+  .bets { gap: var(--sp-2); margin: var(--sp-2) 0; }
+  .scp-row { margin: var(--sp-2) 0; }
+  .service { margin-top: var(--sp-2); }
+  .cap-line { margin: var(--sp-1) 0; }
+}
+
+/* ---------- раскрывашка <summary>: плюс в рамке от руки, открыта - минус (D2, чернила) ----------
+   Разметка сборки: <summary><span class="mk" data-mk>+</span> текст</summary>, runtime меняет знак на "-".
+   Знак рисуется здесь, по [open], буква внутри прозрачная (кегль не нулевой - гейт fontsize): верно и без JS.
+   Родной треугольник браузера убран: он из другого стиля. */
+details > summary:has(> .mk) { list-style: none; cursor: pointer; gap: var(--sp-2); }
+details > summary:has(> .mk)::-webkit-details-marker { display: none; }
+summary > .mk { position: relative; flex: none; display: inline-block; width: 20px; height: 20px; margin-right: 2px; vertical-align: -4px;
+  border: 2px solid currentColor; border-radius: 5px; filter: url(#rough-still);
+  overflow: hidden; line-height: 16px; text-align: center; -webkit-text-fill-color: transparent; color: inherit; transition: transform var(--t-press) var(--ease-out); }
+summary > .mk::before, summary > .mk::after { content: ""; position: absolute; left: 50%; top: 50%; background: currentColor; border-radius: 1px; }
+summary > .mk::before { width: 10px; height: 2px; margin: -1px 0 0 -5px; }
+summary > .mk::after { width: 2px; height: 10px; margin: -5px 0 0 -1px; }
+details[open] > summary > .mk::after { display: none; }
+details > summary:has(> .mk):hover { color: var(--ink); }
+details > summary:has(> .mk):active > .mk { transform: scale(.88); }

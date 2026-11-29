@@ -5,7 +5,7 @@
 import { K, W1, W2, W3, f1, P, SK, LN, H, HT, TX, MT, CI, rr, esc } from './svg.js';
 import { heroSvg } from './heroes.js';
 import { bookClosed, bookOpen, BOOK_W, handWidth, wrapHand } from './book.js';
-import { branchGrow, sheetsPending, sheetsFade, stampHit } from './branch.js';
+import { branchGrow, sheetsPending, sheetsFade, stampHit, NAME_DX } from './branch.js';
 import { heroTag } from './tag.js';
 import * as G from '../engine/git-sim.js';
 
@@ -65,6 +65,7 @@ export function dot(x, y, kind = '', r = 11) {
 // opt.refs  - {ветка: hash}: ветки, чья вершина совпала с точкой main (backup сразу после создания) - подпись моно у точки
 // opt.sheets - {n, from, desk, delay}: листы съезжают в первую свежую точку (c.fresh), см. branch.js
 // opt.stamp - штемпель бьёт по свежей точке main (01.3)
+// opt.lineName - имя линии моно над ней, сразу за первой точкой (01.8: слово main видно до плиток 01.9)
 export function graph(x, y, commits, opt = {}) {
   const step = opt.step || 66, main = commits.filter((c) => !c.branch), br = commits.filter((c) => c.branch);
   const n = Math.max(main.length, 1), x0 = x + (opt.pad ?? 30), x1 = x0 + step * (n - 1) + (opt.ghost ? step : 0);
@@ -89,6 +90,7 @@ export function graph(x, y, commits, opt = {}) {
     g += opt.tap ? `<g class="tap" data-tap="commit" data-commit="${c.hash}" role="button" tabindex="0" aria-label="${esc(c.label || c.hash)}">${inner}<circle cx="${cx}" cy="${y}" r="28" style="fill:transparent"/></g>` : inner;
     c._x = cx;
   });
+  if (opt.lineName && main.length) g += `<g class="line-name">${MT(x0 + 18, y - 9, opt.lineName, SIZE.mono, 'start', K.main)}</g>`;
   for (const [name, hash] of Object.entries(opt.refs || {})) {
     const c = main.find((m) => m.hash === hash);
     if (c) g += `<g class="ev fade">${MT(c._x + 16, y - 16, name, SIZE.mono, 'start', K.branch)}</g>`;
@@ -99,7 +101,7 @@ export function graph(x, y, commits, opt = {}) {
     if (c.fresh) g += branchGrow(b0, y, bx, by, c.branch, sheetOpt());
     else {
       g += LN(`M${b0} ${y} C${b0 + 20} ${y - 10} ${bx - 24} ${by} ${bx} ${by}`, K.branch, W3) + dot(bx, by, 'branch');
-      g += MT(bx + 16, by + 6, c.branch, SIZE.mono, 'start', K.branch);
+      g += MT(bx + NAME_DX, by + 6, c.branch, SIZE.mono, 'start', K.branch);
     }
     c._x = bx; c._y = by;
   });
@@ -235,18 +237,21 @@ function papers(x, F, spec, state, t, opt) {
 
 // ---------- пузырь в несколько строк (отчёт агента на сцене, 01.4); последняя строка может быть целью нажатия ----------
 // opt.tapLast: {tap, label, on} - строка отчёта пульсирует, после нажатия подсвечена жёлтым (единственное жёлтое на экране)
+// TAP_GAP: строка-цель отодвинута от предыдущей, чтобы жёлтая подсветка и рамка фокуса не наезжали на текст выше (плейтест 01.4)
+export const TAP_GAP = 12, TAP_PAD = 4; // TAP_PAD - запас под подсветкой до нижнего края облака
 export function bubbleLines(cx, y, lines, tail, opt = {}) {
-  const w = Math.ceil(Math.max(...lines.map((l) => handWidth(l))) + 40), h = lines.length * 28 + 14, x = f1(cx - w / 2);
+  const gap = opt.tapLast ? TAP_GAP : 0, pad = opt.tapLast ? TAP_PAD : 0;
+  const w = Math.ceil(Math.max(...lines.map((l) => handWidth(l))) + 40), h = lines.length * 28 + 14 + gap + pad, x = f1(cx - w / 2);
   const [tx, ty] = tail;
   const bx = Math.max(x + 14, Math.min(tx - 8, x + w - 30));
   let g = SK(rr(x, y, w, h, 14), K.paper, W2) + SK(`M${bx} ${y + h} L${tx} ${ty} L${bx + 16} ${y + h}`, K.paper, W2) +
     `<path d="M${bx + 2} ${y + h} H${bx + 14}" style="stroke:${K.paper};stroke-width:${W1}"/>`;
   lines.forEach((l, i) => {
-    const ly = y + 30 + i * 28, last = i === lines.length - 1;
+    const last = i === lines.length - 1, ly = y + 30 + i * 28 + (last ? gap : 0);
     if (last && opt.tapLast) {
-      const lw = handWidth(l) + 16, hl = opt.tapLast.on ? SK(rr(f1(cx - lw / 2), ly - 22, f1(lw), 30, 8), K.pinf, W3) : '';
+      const lw = handWidth(l) + 16, hl = opt.tapLast.on ? SK(rr(f1(cx - lw / 2), ly - 21, f1(lw), 29, 8), K.pinf, W3) : '';
       g += `<g class="tap${opt.tapLast.on ? ' used' : ' pulse'}" data-tap="${opt.tapLast.tap}" role="button" tabindex="0" aria-label="${esc(opt.tapLast.label || l)}">${hl}${HT(cx, ly, l, SIZE.hand)}` +
-        `<rect x="${x}" y="${ly - 36}" width="${w}" height="54" style="fill:transparent"/></g>`;
+        `<rect x="${x}" y="${ly - 25}" width="${w}" height="54" style="fill:transparent"/></g>`; // 54 = 46 px на телефоне; верх ниже строки над ней
     } else g += HT(cx, ly, l, SIZE.hand);
   });
   return g;
@@ -255,7 +260,7 @@ export function bubbleLines(cx, y, lines, tail, opt = {}) {
 // ---------- агент между мирами (01.4-01.6): вайбкодеры по краям, агент в центре, отчёт или поле ввода над ними ----------
 // spec: {duo: true, hero, hero2, agent, say: [id], sayTap: {text, tap}, lineOn, prompt: id, sent}
 export function duoHeight(spec) {
-  if (spec.say) return Math.max(160, (spec.say.length + (spec.sayTap ? 1 : 0)) * 28 + 14 + 4 + 140);
+  if (spec.say) return Math.max(160, (spec.say.length + (spec.sayTap ? 1 : 0)) * 28 + 14 + (spec.sayTap ? TAP_GAP + TAP_PAD : 0) + 4 + 140);
   if (spec.prompt && !spec.sent) return 232; // после отправки полей нет - полоса сжимается
   return 160;
 }
@@ -346,7 +351,7 @@ export function worldStrip(spec, state, t, opt = {}) {
       const nowN = state ? changesOf(state).length : 0, anchor = [gx + 30 + step + 34, gy - 6];
       let sheetsOpt = null;
       if (base && fresh && base.sheets) sheetsOpt = parts.includes('desk') ? { n: base.sheets, from: [xs.desk, F], desk: true, delay: 134 } : { n: base.sheets, from: anchor };
-      g += graph(gx, gy, cs, { head: G.headHash(state), ghost: spec.ghost ? t(spec.ghost) : '', tap: tap.graph, step, pad: spec.word ? 38 : 30, refs: refsOf(state), sheets: sheetsOpt, stamp: spec.stamp });
+      g += graph(gx, gy, cs, { head: G.headHash(state), ghost: spec.ghost ? t(spec.ghost) : '', tap: tap.graph, step, pad: spec.word ? 38 : 30, refs: refsOf(state), sheets: sheetsOpt, stamp: spec.stamp, lineName: spec.word ? 'main' : '' });
       if (pending && nowN) g += sheetsPending(anchor[0], anchor[1], nowN);            // листы ещё на столе
       else if (pending && !fresh && base.sheets) g += sheetsFade(anchor[0], anchor[1], base.sheets); // откат стёр: бледнеют без "сока"
     }
