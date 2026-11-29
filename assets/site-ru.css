@@ -629,7 +629,19 @@ html:not(.js) .say-line { display: none !important; }
 /* ---------- хаб v2 (главы/00-hub/СЦЕНАРИЙ-v2.md) ---------- */
 /* компьютер: сетка 12 колонок, первый экран 7/5, главы 7 и "Мои фразы" 5; телефон - стопка, фразы после первого экрана, если есть */
 .hub { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--sp-8); grid-template-areas: "top top" "ch ph" "why why"; }
-.hub-top { grid-area: top; display: grid; grid-template-columns: subgrid; align-items: end; margin: 0 0 var(--sp-9); }
+.hub-top { grid-area: top; display: grid; grid-template-columns: subgrid; grid-template-areas: "head art" "go art" "hooks hooks"; grid-template-rows: auto 1fr auto; align-items: start; margin: 0 0 var(--sp-9); }
+.hub-head { grid-area: head; }
+.hub-go { grid-area: go; margin-top: var(--sp-5); }
+.hub-hooks { grid-area: hooks; }
+.hub-art { grid-area: art; }
+/* карточки "Было такое?": на компьютере 3 колонки, вопрос сверху, ссылка прижата к низу */
+@media (min-width: 761px) {
+  .hub-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
+  .hub-cards li { display: flex; }
+  .hub-cards a { flex-direction: column; justify-content: space-between; align-items: flex-start; width: 100%; gap: var(--sp-3); padding: var(--sp-4); }
+  .hub-cards li a span { white-space: normal; }
+  .hub-cards li a b { overflow-wrap: anywhere; }
+}
 .hub-ch { grid-area: ch; }
 .hub-ph { grid-area: ph; }
 .hub-why { grid-area: why; margin-top: var(--sp-8); }
@@ -656,7 +668,7 @@ html:not(.js) .say-line { display: none !important; }
 .hub-bar { height: 4px; max-width: 320px; margin: var(--sp-2) 0 0; background: var(--line-soft); border-radius: 2px; overflow: hidden; }
 .hub-bar i { display: block; height: 100%; width: 0; background: var(--ink); }
 .hub-bar[hidden] { display: none; }
-.hub-art { align-self: end; }
+.hub-art { align-self: center; }
 .hub-art svg { width: 100%; height: auto; }
 /* главы */
 .part-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; }
@@ -704,7 +716,8 @@ button.link[hidden] { display: none; }
 @media (max-width: 760px) {
   .hub { grid-template-columns: minmax(0, 1fr); column-gap: 0; grid-template-areas: "top" "ch" "ph" "why"; }
   .hub.has-phrases { grid-template-areas: "top" "ph" "ch" "why"; }
-  .hub-top { grid-template-columns: minmax(0, 1fr); margin-bottom: var(--sp-8); }
+  .hub-top { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "hooks" "go" "art"; grid-template-rows: none; margin-bottom: var(--sp-8); }
+  .hub-go { margin-top: 0; }
   .hub-ph { margin-top: var(--sp-8); }
   .hub.has-phrases .hub-ph { margin: 0 0 var(--sp-8); }
   .hub-cards a { display: grid; }
