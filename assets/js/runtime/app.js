@@ -6,6 +6,7 @@ import { worldStrip, laptop, siteOf } from '../ds/scene.js';
 import { isWin, erased, outcomeFor } from './rules.js';
 import { track, hit } from './track.js';
 import { store, initTheme, initMenu, initBanner, copyText } from './common.js';
+import { markDone } from './progress.js';
 
 const D = JSON.parse(document.getElementById('gt-data').textContent);
 const t = (id) => (id in D.strings ? D.strings[id] : id);
@@ -20,7 +21,7 @@ let cur = null, busy = null, blinkTimer = 0, idleTimer = 0;
 
 // ---------- прогресс: gt:v1:ch01 = {schema, contentRev, screenId, bet, clean, grid, short, ask} ----------
 let P = store.get(KEY);
-if (!P || P.schema !== 1 || P.contentRev !== D.contentRev) P = { schema: 1, contentRev: D.contentRev, screenId: null, bet: null, clean: null, grid: '', short: null, ask: null };
+if (!P || typeof P !== 'object' || Array.isArray(P) || P.schema !== 1 || P.contentRev !== D.contentRev) P = { schema: 1, contentRev: D.contentRev, screenId: null, bet: null, clean: null, grid: '', short: null, ask: null };
 const save = () => store.set(KEY, P);
 const betLabel = (b) => { const o = SC.get('stavka')?.options.find((x) => x.id === b); return o ? t(o.label) : ''; };
 
@@ -100,6 +101,7 @@ function enter(sc, sec, m) {
   if (sc.mode === 'bet' && P.bet) { if (!m.done.includes('bet')) m.done.push('bet'); markBet(sec); }
   if (sc.mode === 'final') {
     $$('[data-pass]', sec).forEach((p) => { p.hidden = p.dataset.pass !== P.clean; });
+    markDone(D.id); // gt:v1:done и gt:v1:phrases: отдельные ключи, переживают сброс прогресса главы при новой contentRev
   }
   if (sc.mode === 'result') fillResult(sc, sec);
   const anchor = $('[data-sc-anchor]', sec);

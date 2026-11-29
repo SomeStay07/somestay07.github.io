@@ -1,6 +1,6 @@
 // Anonymous counter, see analytics/README.md. Drop-in for site/src/runtime/track.js.
 export const ENDPOINT = '';
-const ORIGIN = 'https://somestay07.github.io';
+const ORIGIN = 'https://somestay07.github.io'; // site/site.config.json
 const W = window, N = navigator, D = document, Q = (W.gtQueue = W.gtQueue || []);
 const K = 'option move tile outcome n ok to via answer theme card place'.split(' ');
 let buf = [], seen = {}, last = '', opened = 0, left = 0;
