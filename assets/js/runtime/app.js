@@ -22,7 +22,12 @@ let cur = null, busy = null, blinkTimer = 0, idleTimer = 0;
 // ---------- прогресс: gt:v1:ch01 = {schema, contentRev, screenId, bet, clean, grid, short, ask} ----------
 let P = store.get(KEY);
 if (!P || typeof P !== 'object' || Array.isArray(P) || P.schema !== 1 || P.contentRev !== D.contentRev) P = { schema: 1, contentRev: D.contentRev, screenId: null, bet: null, clean: null, grid: '', short: null, ask: null };
-const save = () => store.set(KEY, P);
+// "Начать сначала" с хаба (плейтест 29.11): хаб ставит метку в sessionStorage, а не стирает прогресс. Глава стартует с чистого P в памяти,
+// но в localStorage пишет только после первого действия человека: промах пальцем и "назад" на хаб не теряют место в главе.
+let hold = false;
+try { if (sessionStorage.getItem('gt:restart') === KEY) { sessionStorage.removeItem('gt:restart'); hold = true; P = { schema: 1, contentRev: D.contentRev, screenId: null, bet: null, clean: null, grid: '', short: null, ask: null }; } } catch (e) { /* приватный режим */ }
+if (hold) { const go = (e) => { if (e.type === 'keydown' && !['Enter', ' '].includes(e.key)) return; hold = false; store.set(KEY, P); removeEventListener('click', go, true); removeEventListener('keydown', go, true); }; addEventListener('click', go, true); addEventListener('keydown', go, true); }
+const save = () => { if (!hold) store.set(KEY, P); };
 const betLabel = (b) => { const o = SC.get('stavka')?.options.find((x) => x.id === b); return o ? t(o.label) : ''; };
 
 // ---------- состояние экрана ----------

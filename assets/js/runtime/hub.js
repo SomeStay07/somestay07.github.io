@@ -79,7 +79,7 @@ if (root && cfg) { try { apply(); } catch (e) { /* хаб без JS-состоя
 document.addEventListener('click', (e) => {
   const a = e.target.closest && e.target.closest('a');
   if (!a || !root?.contains(a)) return;
-  if (a.dataset.restart) { try { localStorage.removeItem(`gt:v1:${a.dataset.restart}`); } catch (err) { /* приватный режим */ } }
+  if (a.dataset.restart) { try { sessionStorage.setItem('gt:restart', `gt:v1:${a.dataset.restart}`); } catch (err) { /* приватный режим */ } }   // стирает сама глава после первого действия (app.js)
   if (a.dataset.go) track('hub_go', { place: a.dataset.go });
 });
 document.querySelectorAll('[data-hook]').forEach((a) => a.addEventListener('click', () => track('hook_pick', { card: a.dataset.hook })));

@@ -661,11 +661,20 @@ html:not(.js) .say-line { display: none !important; }
 .hub-cards a:hover span, .hub-cards a:focus-visible span { color: var(--ink); text-decoration-color: currentColor; text-decoration-thickness: 2px; }
 .hub-cards a:hover { background: var(--fill); }
 .promise { margin: 0 0 var(--sp-4); max-width: var(--measure); }
-.hub-cta .acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-5); margin: 0; }
+/* блок кнопки (плейтест 29.11): кнопка, под ней "экран K из M" и полоса, тихая ссылка последней; в состоянии new тихая ссылка рядом с кнопкой */
+.hub-cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-5); }
+.hub-cta .acts { display: contents; }
+.hub-cta [data-hub-btn] { order: 1; }
+.hub-cta .hub-line { order: 2; flex-basis: 100%; }
+.hub-cta .hub-bar { order: 3; flex-basis: 100%; }
+.hub-cta [data-hub-quiet] { order: 4; }
+.hub-cta:not([data-state="new"]) [data-hub-quiet] { flex-basis: 100%; }
+/* глава пройдена: обещание про фразу уже не нужно */
+.hub-go:has(.hub-cta[data-state="next"]) .promise, .hub-go:has(.hub-cta[data-state="allDone"]) .promise { display: none; }
 .hub-cta .quiet { color: var(--ink-2); font-size: var(--fs-link); font-weight: 600; display: inline-block; padding-block: max(0px, calc((var(--tap) - 1lh) / 2 + 1px)); }
 .hub-cta .quiet:hover { color: var(--ink); }
-.hub-line { margin: var(--sp-3) 0 0; color: var(--ink-2); font-size: var(--fs-small); }
-.hub-bar { height: 4px; max-width: 320px; margin: var(--sp-2) 0 0; background: var(--line-soft); border-radius: 2px; overflow: hidden; }
+.hub-line { margin: 0; color: var(--ink-2); font-size: var(--fs-small); }
+.hub-bar { height: 4px; max-width: 320px; margin: 0; background: var(--line-soft); border-radius: 2px; overflow: hidden; }
 .hub-bar i { display: block; height: 100%; width: 0; background: var(--ink); }
 .hub-bar[hidden] { display: none; }
 .hub-art { align-self: center; }
@@ -718,6 +727,9 @@ button.link[hidden] { display: none; }
   .hub.has-phrases { grid-template-areas: "top" "ph" "ch" "why"; }
   .hub-top { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "hooks" "go" "art"; grid-template-rows: none; margin-bottom: var(--sp-8); }
   .hub-go { margin-top: 0; }
+  /* возврат на телефоне: "Продолжить" выше карточек "Было такое?" (плейтест 29.11) */
+  .hub-top:has(.hub-cta:not([data-state="new"])) { grid-template-areas: "head" "go" "hooks" "art"; }
+  .hub-top:has(.hub-cta:not([data-state="new"])) .hub-go { margin-top: var(--sp-5); }
   .hub-ph { margin-top: var(--sp-8); }
   .hub.has-phrases .hub-ph { margin: 0 0 var(--sp-8); }
   .hub-cards a { display: grid; }
