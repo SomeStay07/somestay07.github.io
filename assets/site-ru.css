@@ -729,3 +729,5 @@ details[open] > summary > .mk::after { display: none; }
 details > summary:has(> .mk):hover { color: var(--ink); }
 details > summary:has(> .mk):active > .mk { transform: scale(.88); }
 .nw { white-space: nowrap; }   /* стрелка тизера с предыдущим словом не рвётся */
+.no-count { gap: var(--sp-2); cursor: pointer; }
+.no-count input { width: var(--tap); height: var(--tap); margin: 0; accent-color: var(--ink); }   /* цель нажатия 44 px */
