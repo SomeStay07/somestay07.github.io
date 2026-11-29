@@ -3,40 +3,32 @@
 @font-face{font-family:"Golos Text";src:url(/assets/fonts/ru/golos-text-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Golos Text";src:url(/assets/fonts/ru/golos-text-600.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"JetBrains Mono";src:url(/assets/fonts/ru/jetbrains-mono-400.woff2) format("woff2");font-weight:400;font-display:swap}
-/* Дизайн-токены D2 "Чернила". Единственное место, где живут цвета, веса линии, шкала шрифтов,
-   отступы, радиусы и тайминги. Остальной CSS и SVG берут только var(--...).
-   Палитра - из КАНОН.md, раздел 6 (утверждена 27.11.2026). Менять цвет: здесь, потом npm run check (контраст).
-   Тёмная тема для системы без JS: build.mjs сам копирует блок [data-theme="dark"] в @media (prefers-color-scheme: dark). */
 
-/* ---------- палитра: светлая ---------- */
 :root, [data-theme="light"] {
-  --paper: #FFFFFF;      /* белая бумага */
-  --ink: #1C1C1C;        /* чернила */
-  --fill: #EDEDED;       /* заливка худи, тень под ногами */
-  --mute: #7A7A7A;       /* приглушённое: только крупный текст и линии, см. contrast-pairs.mjs */
-  --main: #2F6FDB;       /* main */
-  --branch: #8B5CF6;     /* ветка */
-  --agent: #F28C28;      /* агент и его ветка */
-  --pin: #E8B21A;        /* пин "вы здесь" */
-  --pin-f: #FFE9A8;      /* жёлтая заливка: то, что нажимать сейчас (одна на экран) */
-  --bad: #E0473C;        /* сломанное в проекте (не ошибка игрока) */
-  --site: #2EA44F;       /* кнопка сайта */
-  --site-ink: #FFFFFF;   /* текст на кнопке сайта */
-  --term-bg: #1C1C1C;    /* терминал */
+  --paper: #FFFFFF;      
+  --ink: #1C1C1C;        
+  --fill: #EDEDED;       
+  --mute: #7A7A7A;       
+  --main: #2F6FDB;       
+  --branch: #8B5CF6;     
+  --agent: #F28C28;      
+  --pin: #E8B21A;        
+  --pin-f: #FFE9A8;      
+  --bad: #E0473C;        
+  --site: #2EA44F;       
+  --site-ink: #FFFFFF;   
+  --term-bg: #1C1C1C;    
   --term-fg: #FFFFFF;
-  /* производные: посчитаны в hex заранее (color-mix не держат iOS 15 и 16.0-16.1, заливки там чернеют - qa/QA-ПЛАН.md).
-     Формула в комментарии; гейт tokens сверяет hex с формулой в обеих темах */
-  --ink-2: #4E4E4E;      /* ink 78% + paper */
-  --main-f: #DEE8F9;     /* main 16% + paper */
-  --bad-f: #FCEDEC;      /* bad 10% + paper */
-  --line-soft: #CDCDCD;  /* ink 22% + paper */
+  
+  --ink-2: #4E4E4E;      
+  --main-f: #DEE8F9;     
+  --bad-f: #FCEDEC;      
+  --line-soft: #CDCDCD;  
   color-scheme: light;
 }
-
-/* ---------- палитра: тёмная (не инверсия, подобрана под контраст) ---------- */
 [data-theme="dark"] {
   --paper: #1A1A1E;
-  --ink: #E6E1D6;        /* чернила; 29.11 смягчены против ореола на тёмном, 13.3:1 (КАНОН 6) */
+  --ink: #E6E1D6;        
   --fill: #2C2C33;
   --mute: #A29D93;
   --main: #7AABF2;
@@ -55,46 +47,36 @@
   --line-soft: #474646;
   color-scheme: dark;
 }
-
-/* фон и текст у любого элемента с темой (стайлгайд показывает обе рядом) */
 :root, [data-theme] {
   background: var(--paper);
   color: var(--ink);
 }
-
-/* ---------- всё, что не зависит от темы ---------- */
 :root {
-  /* три веса линии: герои, предметы, фон и граф */
+  
   --w-hero: 3;
   --w-obj: 2;
   --w-bg: 1.5;
-
-  /* шрифты: самохостинг, подмножества в fonts/ */
+  
   --font-hand: "Caveat D2", "Chalkboard SE", cursive;
   --font-text: "Golos Text", "PT Sans", "Helvetica Neue", Arial, sans-serif;
   --font-mono: "JetBrains Mono", Consolas, Menlo, monospace;
-
-  /* шкала в rem (крупный шрифт в настройках масштабирует всё), 1rem = 16 px. Компьютер; телефон ниже.
-     Рукописный не мельче 20 px (1.25rem), текст не мельче 15 px (.9375rem).
-     Типографика 29.11 (КАНОН 6): Caveat только заголовки, подписи мира, реплика агента до ~6 слов, строка книжки.
-     Всё нажимаемое (кнопки, тизеры, ссылки, фишки, подсказки) - Golos 600 */
-  --fs-title: 6rem;    /* Caveat: название главы на заставке */
-  --fs-h1: 3.25rem;       /* Caveat: вопрос экрана */
-  --fs-h2: 2rem;       /* Caveat: заголовок блока, подпись мира */
-  --fs-teaser: 1.25rem;    /* Golos 600: тизер (кнопка и строка-ссылка) */
-  --fs-hand: 1.625rem;     /* Caveat: реплика до ~6 слов, строка книжки, название в рамке */
-  --fs-btn: 1.125rem;      /* Golos 600: кнопки в рамке от руки */
-  --fs-link: 1rem;         /* Golos 600: второстепенные ссылки, не мельче 16 px и на телефоне */
-  --fs-lead: 1.25rem;     /* Golos: первый абзац */
-  --fs-body: 1.1875rem;     /* Golos: текст экрана */
-  --fs-ui: 1.0625rem;       /* Golos 600: служебные кнопки, ставки, плитки */
-  --fs-small: 1rem;    /* Golos: мелкое, подписи */
-  --fs-mono: 1rem;     /* Mono: команды, имена файлов */
+  
+  --fs-title: 6rem;    
+  --fs-h1: 3.25rem;       
+  --fs-h2: 2rem;       
+  --fs-teaser: 1.25rem;    
+  --fs-hand: 1.625rem;     
+  --fs-btn: 1.125rem;      
+  --fs-link: 1rem;         
+  --fs-lead: 1.25rem;     
+  --fs-body: 1.1875rem;     
+  --fs-ui: 1.0625rem;       
+  --fs-small: 1rem;    
+  --fs-mono: 1rem;     
   --lh-body: 1.55;
-  --measure: 62ch;     /* предел строки текста */
+  --measure: 62ch;     
   --lh-tight: 1.1;
-
-  /* отступы */
+  
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
@@ -102,26 +84,24 @@
   --sp-5: 24px;
   --sp-6: 32px;
   --sp-7: 48px;
-  --sp-8: 64px;        /* между блоками страницы (хаб v2) */
-  --sp-9: 96px;        /* между крупными разделами */
-  --wrap: 1200px;      /* ширина содержимого: рамка, хаб и подвал на одном левом крае */
+  --sp-8: 64px;        
+  --sp-9: 96px;        
+  --wrap: 1200px;      
   --gutter: 40px;
   --frame-h: 56px;
-  --tap: 44px;         /* минимальная цель нажатия */
-
-  /* радиусы: неровные, как от руки */
+  --tap: 44px;         
+  
   --r-sk: 14px 22px 12px 20px / 20px 12px 22px 14px;
   --r-sk-2: 20px 12px 18px 14px / 12px 20px 14px 22px;
   --r-pill: 22px 20px 22px 18px / 20px 22px 18px 22px;
   --r-term: 12px;
-
-  /* тайминги и кривые (Emil Kowalski, РЕФЕРЕНСЫ-РИСОВКА-АНИМАЦИЯ.md) */
-  --t-press: 120ms;    /* нажатие */
-  --t-ui: 200ms;       /* интерфейс, появление */
-  --t-step: 450ms;     /* шаг последствия */
-  --t-react: 700ms;    /* реакция героя, один раз */
-  --t-blink: 120ms;    /* моргание */
-  --t-boil: 540ms;     /* цикл кипения из трёх заготовок */
+  
+  --t-press: 120ms;    
+  --t-ui: 200ms;       
+  --t-step: 450ms;     
+  --t-react: 700ms;    
+  --t-blink: 120ms;    
+  --t-boil: 540ms;     
   --ease-out: cubic-bezier(.23, 1, .32, 1);
   --ease-in: cubic-bezier(.55, 0, .9, .45);
   --spring: cubic-bezier(.34, 1.56, .64, 1);
@@ -129,8 +109,6 @@
 @supports (animation-timing-function: linear(0, 1)) {
   :root { --spring: linear(0, .31 7%, .72 15%, 1.02 24%, 1.13 31%, 1.12 37%, 1.04 47%, .98 57%, .97 64%, 1 78%, 1); }
 }
-
-/* ---------- телефон ---------- */
 @media (max-width: 760px) {
   :root {
     --fs-title: 3.75rem;
@@ -140,7 +118,7 @@
     --fs-btn: 1.0625rem;
     --fs-hand: 1.5rem;
     --fs-lead: 1.125rem;
-    --fs-body: 1.0625rem;   /* 17 px */
+    --fs-body: 1.0625rem;   
     --fs-ui: 1rem;
     --fs-small: 0.9375rem;
     --fs-mono: 0.9375rem;
@@ -150,10 +128,9 @@
     --frame-h: 48px;
   }
 }
-
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --paper: #1A1A1E;
-  --ink: #E6E1D6;        /* чернила; 29.11 смягчены против ореола на тёмном, 13.3:1 (КАНОН 6) */
+  --ink: #E6E1D6;        
   --fill: #2C2C33;
   --mute: #A29D93;
   --main: #7AABF2;
@@ -172,10 +149,6 @@
   --line-soft: #474646;
   color-scheme: dark;
 } }
-/* Движение D2. Правила: реакция один раз 0.6-0.8 с, в покое только моргание, кипит только герой в фокусе,
-   кипение - три заготовки фильтра и смена opacity через steps(1), без SMIL. reduced-motion гасит всё. */
-
-/* кипение: в покое видна только b1; .live ставит runtime на видимый экран */
 .boil .b2, .boil .b3 { opacity: 0; }
 .live .boil .b1 { animation: b1 var(--t-boil) steps(1, end) infinite; }
 .live .boil .b2 { animation: b2 var(--t-boil) steps(1, end) infinite; }
@@ -183,18 +156,13 @@
 @keyframes b1 { 0%, 33.32% { opacity: 1; } 33.33%, 100% { opacity: 0; } }
 @keyframes b2 { 0%, 33.32% { opacity: 0; } 33.33%, 66.65% { opacity: 1; } 66.66%, 100% { opacity: 0; } }
 @keyframes b3 { 0%, 66.65% { opacity: 0; } 66.66%, 100% { opacity: 1; } }
-
-/* герой: начало координат - стопы */
 .hero { transform-box: view-box; transform-origin: 0 0; }
 .eyes { transform-box: fill-box; transform-origin: 50% 50%; transition: transform var(--t-blink) var(--ease-out); }
 .eyes.blink { transform: scaleY(.1); }
 .ft { transform-box: fill-box; transform-origin: 50% 0; }
 .ft-cable { transform-box: fill-box; transform-origin: 0 0; }
-/* курсор мигает только пока агент печатает (событие), см. AGENT_STATES.typing */
 .live .cursor { animation: cur 1.06s steps(1, end) infinite; }
 @keyframes cur { 50% { opacity: 0; } }
-
-/* реакции: один раз, финальный кадр = поза покоя */
 .go.r-jump { animation: jump .76s both; }
 .go.r-fright { animation: fright .72s both; }
 .go.r-sink { animation: sink .62s var(--spring) both; }
@@ -219,8 +187,6 @@
 @keyframes sink { 0% { transform: translateY(-8px) rotate(-6deg); } 100% { transform: none; } }
 @keyframes ft { 0%, 22% { transform: none; } 48% { transform: rotate(14deg); } 68% { transform: rotate(-12deg); } 86% { transform: rotate(5deg); } 100% { transform: none; } }
 @keyframes ftc { 0%, 22% { transform: none; } 50% { transform: rotate(-9deg); } 72% { transform: rotate(7deg); } 88% { transform: rotate(-2deg); } 100% { transform: none; } }
-
-/* события мира: последствие хода 300-600 мс */
 .ev { transform-box: fill-box; transform-origin: 50% 50%; }
 .go .ev.site-grow, .ev.site-grow.go { animation: grow var(--t-step) var(--ease-out) both; }
 .go .ev.pin, .ev.pin.go { animation: piny .36s both; }
@@ -229,17 +195,12 @@
 @keyframes piny { 0% { transform: none; animation-timing-function: var(--ease-out); } 50% { transform: translateY(-18px); animation-timing-function: var(--ease-in); } 100% { transform: none; } }
 @keyframes fadein { from { opacity: 0; } }
 @keyframes appear { from { opacity: 0; transform: scale(.95); } }
-
-/* ---------- глава 01 v2 (концепт/рисунки-ch01-v2/pieces.css) ---------- */
-/* --- книжка: страница разворачивается от корешка, строка пишется слева направо, карандаш идёт по строке --- */
 .ev.bo-page { transform-box: fill-box; transform-origin: 0 50%; }
 .ev.bo-page.go, .go .ev.bo-page { animation: bopen .22s var(--ease-out) both; }
 @keyframes bopen { from { transform: scaleX(.12); } }
-/* шторка цвета бумаги над строкой: сжимается к правому краю; длительность и задержка - inline из bookOpen */
 .ev.bw-cover { transform-box: fill-box; transform-origin: 100% 50%; transform: scaleX(0); }
 .ev.bw-cover.go, .go .ev.bw-cover { animation-name: bwc; animation-timing-function: linear; animation-fill-mode: both; }
 @keyframes bwc { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-/* карандаш виден только пока пишет свою строку (fill none): до и после - спрятан */
 .ev.bw-pen { opacity: 0; }
 .ev.bw-pen.go, .go .ev.bw-pen { animation-name: bwp; animation-timing-function: linear; animation-fill-mode: none; }
 @keyframes bwp {
@@ -249,8 +210,6 @@
   75% { opacity: 1; transform: translate(calc(var(--len) * .75), -2px); }
   100% { opacity: 1; transform: translate(var(--len), 0); }
 }
-
-/* --- ветка: линия растёт от родителя, точка выскакивает, листы втягиваются, точка "глотает" --- */
 .ev.bg-line { transform-box: fill-box; transform-origin: 0 100%; }
 .ev.bg-line.flat { transform-origin: 0 50%; }
 .ev.bg-line.go, .go .ev.bg-line { animation: bgl .3s var(--ease-out) both; }
@@ -260,7 +219,6 @@
 @keyframes gulp { 40% { transform: scale(1.24, .84); } }
 .ev.bg-dot.no-gulp.go, .go .ev.bg-dot.no-gulp { animation: bgd .32s var(--spring) .25s both; }
 .ev.bg-name.go, .go .ev.bg-name { animation: fadein var(--t-ui) var(--ease-out) .35s both; }
-/* листы: задержка inline (450 + 60 * i мс), 440 мс полёта = 500 мс на стопку */
 .ev.sh-fly { opacity: 0; }
 .ev.sh-fly.go, .go .ev.sh-fly { animation-name: shfly; animation-duration: .44s; animation-timing-function: cubic-bezier(.5, 0, .8, .6); animation-fill-mode: both; }
 @keyframes shfly {
@@ -268,11 +226,9 @@
   82% { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(.32); }
   100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.2); }
 }
-/* откат: листы бледнеют на месте, без движения */
 .ev.sh-fade { opacity: 0; }
 .ev.sh-fade.go, .go .ev.sh-fade { animation: shfade var(--t-step) var(--ease-out) both; }
 @keyframes shfade { from { opacity: 1; } }
-/* штемпель: опускается, бьёт (кадр 45% = 234 мс от старта, 634 мс от .go), поднимается и исчезает */
 .ev.stamp { opacity: 0; transform-origin: 50% 100%; }
 .ev.stamp.go, .go .ev.stamp { animation: stamp .52s .4s both; }
 @keyframes stamp {
@@ -283,8 +239,6 @@
   88% { opacity: 1; transform: translateY(-30px); }
   100% { opacity: 0; transform: translateY(-34px); }
 }
-
-/* --- ярлык над героем: падает и качается на верёвочке --- */
 .ev.tag-in { transform-origin: 4% 50%; }
 .ev.tag-in.go, .go .ev.tag-in { animation: tagin .36s var(--ease-out) both; }
 @keyframes tagin {
@@ -292,8 +246,6 @@
   60% { opacity: 1; transform: rotate(2.5deg); }
   100% { transform: none; }
 }
-
-/* --- реакции вайбкодера: один раз, конечный кадр = поза покоя (.hero: начало координат - стопы) --- */
 .go.r-squash { animation: squash .72s both; }
 .go.r-squash .ft { animation: ft .8s both; }
 @keyframes squash {
@@ -311,7 +263,6 @@
   70% { transform: scale(1.02, .98); }
   100% { transform: none; }
 }
-/* подскок от удара штемпеля: задержка .62 с = удар stampHit */
 .go.r-hop { animation: hop .66s .62s both; }
 .go.r-hop .ft { animation: ft .8s .62s both; }
 @keyframes hop {
@@ -321,30 +272,18 @@
   62% { transform: scale(1.1, .9); animation-timing-function: var(--spring); }
   100% { transform: none; }
 }
-
-/* --- 01.2: лист раскрывается diff-ом на сцене 300 мс; 01.5: сообщение летит к агенту 300 мс, в покое его нет --- */
 .ev.paper-open { transform-box: fill-box; transform-origin: 50% 100%; }
 .ev.paper-open.go, .go .ev.paper-open { animation: appear .3s var(--ease-out) both; }
 .ev.msg-fly { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
 .ev.msg-fly.go, .go .ev.msg-fly { animation: msgfly .3s var(--ease-in) both; }
 @keyframes msgfly { 0% { opacity: 1; visibility: visible; transform: none; } 85% { opacity: 1; visibility: visible; transform: translate(var(--dx), var(--dy)) scale(.25); } 100% { opacity: 0; visibility: hidden; transform: translate(var(--dx), var(--dy)) scale(.2); } }
-.ev.msg-fly { visibility: hidden; } /* конечный кадр: сообщение доставлено, на сцене его нет (и без анимации, и для замера кегля) */
-
-/* тапаемый объект пульсирует один раз, когда экран открылся */
+.ev.msg-fly { visibility: hidden; } 
 .live .tap.pulse:not(.used) { animation: pulse .9s var(--ease-out) .4s 1 both; transform-box: fill-box; transform-origin: 50% 50%; }
 @keyframes pulse { 0%, 100% { transform: none; } 40% { transform: scale(1.06); } }
-
-/* вне экрана - пауза */
 .offscreen *, .offscreen *::before { animation-play-state: paused !important; }
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-
-/* База и компоненты интерфейса D2. Только токены из tokens.css.
-   Грамматика экрана (концепт/ГРАММАТИКА-ЭКРАНА.md): одна жёлтая заливка на экран (.primary или выбранная ставка),
-   ошибка игрока не красная, красный только у поломки в проекте; телефон - стопкой. */
-
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { margin: 0; }
@@ -358,49 +297,35 @@ button { font: inherit; color: inherit; }
 svg text.tx { font-family: var(--font-text); }
 svg text.tx.b { font-weight: 600; }
 svg text.mono, code, kbd, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
-code { font-size: max(.92em, .9375rem); }   /* моно не мельче 15 px */
+code { font-size: max(.92em, .9375rem); }   
 p { margin: 0 0 var(--sp-3); }
-[hidden] { display: none !important; }   /* атрибут hidden сильнее display компонентов */
-/* без JS: текст и ответы видны, интерактивные кнопки спрятаны (qa/QA-ПЛАН.md, п.13) */
+[hidden] { display: none !important; }   
 html:not(.js) button, html:not(.js) [data-js] { display: none !important; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .muted { color: var(--ink-2); }
-
-/* ---------- рамка от руки ---------- */
 .sk { position: relative; background: var(--paper); border-radius: var(--r-sk); }
 .sk::before { content: ""; position: absolute; inset: 0; border: 2px solid var(--ink); border-radius: var(--r-sk); filter: url(#rough-still); pointer-events: none; }
 .sk.dash::before { border-style: dashed; border-color: var(--mute); }
-
-/* ---------- кнопки ---------- */
-/* Типографика 29.11: кнопки Golos 600, рамка от руки и кипение остаются. inline-block, не inline-flex:
-   во flex пробел между текстом и <span class="nw"> (слово + стрелка) схлопывался - "отвечера ->" */
 .btn { font-family: var(--font-text); font-weight: 600; font-size: var(--fs-btn); line-height: 1.3; min-height: var(--tap); padding: 10px 20px;
   border: 0; cursor: pointer; color: var(--ink); background: var(--paper); text-decoration: none; display: inline-block; vertical-align: middle; text-align: left;
   transition: transform var(--t-press) var(--ease-out), background-color var(--t-ui) var(--ease-out); }
 .btn:hover { background: var(--fill); }
 .btn:active { transform: translateY(1px) scale(.97); }
 .btn:active::before { border-width: 3px; }
-.btn.primary { background: var(--pin-f); }              /* единственная жёлтая заливка экрана */
+.btn.primary { background: var(--pin-f); }              
 .btn[disabled] { cursor: default; color: var(--ink-2); }
 .btn[disabled]::before { border-style: dashed; border-color: var(--mute); }
-.btn.teaser { font-size: var(--fs-teaser); transition: none; }   /* тизер не анимируется */
+.btn.teaser { font-size: var(--fs-teaser); transition: none; }   
 .btn.teaser:active { transform: none; }
-.btn.teaser.long { font-size: var(--fs-btn); }   /* длинный тизер чуть мельче, чтобы не рвался на три строки */
+.btn.teaser.long { font-size: var(--fs-btn); }   
 .btn.svc { font-family: var(--font-text); font-weight: 600; font-size: var(--fs-ui); padding: 9px 16px; }
 .skip { font-size: var(--fs-link); font-weight: 600; color: var(--ink-2); }
-/* тизер-строка (ссылка без рамки): Golos 600, без подчёркивания во всю строку; знак ссылки - стрелка "->" в конце,
-   подчёркивание появляется на наведении и фокусе. Был .link-hand (Caveat) - 29.11 убран с сайта */
 .tz-link { font-family: var(--font-text); font-weight: 600; font-size: var(--fs-teaser); line-height: 1.35; color: var(--ink); text-decoration: none; }
 .tz-link:hover, .tz-link:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
-@media (min-width: 761px) { .tz > .tz-link + .tz-link { margin-left: var(--sp-4); } }   /* две строки-ссылки в ряд не сливаются в одну фразу */
-
-/* ---------- метка режима экрана ---------- */
+@media (min-width: 761px) { .tz > .tz-link + .tz-link { margin-left: var(--sp-4); } }   
 .mode { display: inline-flex; align-items: center; gap: var(--sp-2); font-family: var(--font-text); font-weight: 600; font-size: var(--fs-link); color: var(--ink-2); margin: 0 0 var(--sp-1); }
 .mode::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); }
-.mode.m-move::before { background: var(--pin); }      /* "Твой ход" - жёлтый маркер */
+.mode.m-move::before { background: var(--pin); }      
 .mode.m-bet::before { border-style: dashed; }
-
-/* ---------- ставка ---------- */
 .bets { display: grid; gap: var(--sp-3); margin: var(--sp-3) 0; }
 .bet { display: block; }
 .bet > summary { list-style: none; cursor: pointer; min-height: var(--tap); padding: 10px 16px; font-weight: 600; font-size: var(--fs-ui); line-height: 1.3;
@@ -410,25 +335,17 @@ html:not(.js) button, html:not(.js) [data-js] { display: none !important; }
 .bet[open] > summary { background: var(--pin-f); }
 .bet .react, .react { font-size: var(--fs-body); margin: var(--sp-2) var(--sp-1) 0; }
 .js .bets.picked .bet:not([open]) > summary { color: var(--ink-2); }
-
-/* ---------- ход: варианты действия ---------- */
 .acts { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin: var(--sp-3) 0; }
 .after { margin-top: var(--sp-3); }
 .js .after:not(.on), .js [data-after]:not(.on) { display: none; }
 .js .before.off { display: none; }
-
-/* ---------- служебные кнопки по шагу ---------- */
 .service { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-3) 0 0; }
 .js .service [data-svc]:not(.on) { display: none; }
 .hint { font-size: var(--fs-link); font-weight: 600; color: var(--ink-2); margin: var(--sp-2) 0 0; min-height: 1.4em; }
-
-/* ---------- шаги "Смотри" ---------- */
 .steps { margin: var(--sp-3) 0; padding-left: 1.4em; }
 .steps li { margin-bottom: var(--sp-2); }
 .js .steps li:not(.on) { display: none; }
 .js .steps { list-style: none; padding-left: 0; }
-
-/* ---------- слоты и плитки ---------- */
 .slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); margin: var(--sp-3) 0; }
 .slot { text-align: left; }
 .slot .box { min-height: 56px; display: flex; align-items: center; padding: 8px 12px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.25; }
@@ -442,26 +359,18 @@ html:not(.js) button, html:not(.js) [data-js] { display: none !important; }
 .tile:active { transform: scale(.97); }
 .js .tiles[data-slot]:not(.on) { display: none; }
 .tiles-label { font-size: var(--fs-small); color: var(--ink-2); margin: 0; }
-
-/* ---------- фишка "что сделал агент" ---------- */
 .chip { margin: var(--sp-3) 0 0; font-size: var(--fs-link); }
 .chip > summary { cursor: pointer; color: var(--ink-2); font-weight: 600; min-height: var(--tap); display: inline-flex; align-items: center; }
 .chip .term { margin-top: var(--sp-2); }
 .term { background: var(--term-bg); color: var(--term-fg); border-radius: var(--r-term); padding: 10px 14px; font-family: var(--font-mono); font-size: var(--fs-mono); line-height: 1.5; overflow-x: auto; }
 .note { font-size: var(--fs-small); color: var(--ink-2); }
-
-/* ---------- реплика агента ---------- */
 .say { padding: 10px 16px 12px; margin: var(--sp-3) 0; }
 .say b { display: block; font-size: var(--fs-small); font-weight: 600; color: var(--ink-2); }
 .say.agent b::before { content: ""; display: inline-block; width: 18px; height: 8px; margin-right: 6px; border: 2px solid var(--ink); border-radius: 3px 3px 0 0; background: var(--agent); vertical-align: 1px; }
-
-/* ---------- раскрытие "было / стало" ---------- */
 .diff { font-family: var(--font-mono); font-size: var(--fs-mono); padding: 8px 12px; margin: var(--sp-2) 0; }
 .diff .old { color: var(--ink-2); text-decoration: line-through; }
 .diff .new { color: var(--ink); }
-
-/* ---------- рамка главы ---------- */
-.frame { position: sticky; top: 0; z-index: 5; background: var(--paper); height: var(--frame-h); display: flex; align-items: center; gap: var(--sp-3); padding: 0 max(var(--gutter), calc((100% - var(--wrap)) / 2)); border-bottom: 2px dashed var(--line-soft); }   /* левый край = --wrap, как у хаба и подвала */
+.frame { position: sticky; top: 0; z-index: 5; background: var(--paper); height: var(--frame-h); display: flex; align-items: center; gap: var(--sp-3); padding: 0 max(var(--gutter), calc((100% - var(--wrap)) / 2)); border-bottom: 2px dashed var(--line-soft); }   
 .frame .back { width: var(--tap); height: var(--tap); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-family: var(--font-hand); font-weight: 700; font-size: 2.125rem; }
 .frame .back[aria-disabled="true"] { visibility: hidden; }
 .frame .title { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
@@ -480,13 +389,9 @@ html:not(.js) button, html:not(.js) [data-js] { display: none !important; }
 .menu { position: absolute; top: calc(var(--frame-h) - 4px); left: var(--gutter); z-index: 6; padding: var(--sp-3) var(--sp-4); min-width: 260px; }
 .menu[hidden] { display: none; }
 .menu a { display: block; padding: 8px 0; }
-
-/* ---------- экран главы: две компоновки (ГРАММАТИКА-ЭКРАНА, "Две компоновки экрана") ----------
-   story "Рассказ" (по умолчанию): одна колонка по центру - вопрос, текст до сцены, сцена, строка после сцены, кнопка, тизер.
-   workshop "Мастерская": текст и действие слева (~38%), сцена справа (~62%). На телефоне обе - story. */
 .screen { max-width: 1440px; margin: 0 auto; padding: var(--sp-5) var(--gutter) var(--sp-6); display: grid; align-content: start; }
 .screen.l-story { grid-template-columns: minmax(0, 1fr); grid-template-areas: "q" "text" "scene" "cap" "act" "tz"; justify-items: center; }
-.screen.l-story > .q, .screen.l-story > .text, .screen.l-story > .cap, .screen.l-story > .act, .screen.l-story > .tz { width: 100%; max-width: 38rem; } /* ~60 знаков */
+.screen.l-story > .q, .screen.l-story > .text, .screen.l-story > .cap, .screen.l-story > .act, .screen.l-story > .tz { width: 100%; max-width: 38rem; } 
 .screen.l-story > .scene { width: 100%; max-width: 900px; }
 .screen.l-story > .scene.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
 .screen.l-story > .scene.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
@@ -512,37 +417,26 @@ html:not(.js) button, html:not(.js) [data-js] { display: none !important; }
 .screen.s-cover h1 { font-size: var(--fs-title); }
 .lead { font-size: var(--fs-lead); }
 .trainer { font-size: var(--fs-small); color: var(--ink-2); }
-
-/* мир: подпись и полоса */
 .world { width: 100%; max-width: 620px; }
 .world > h3 { font-family: var(--font-hand); font-weight: 700; font-size: var(--fs-h2); margin: 0; line-height: 1.1; }
 .world > h3 small { font-family: var(--font-text); font-weight: 400; font-size: var(--fs-small); color: var(--ink-2); margin-left: var(--sp-2); }
 .world svg.strip { width: 100%; height: auto; }
 .world .line { font-size: var(--fs-small); color: var(--ink-2); margin: 0; }
 .stage { width: 100%; max-width: 460px; height: auto; }
-
-/* поповер миниатюры коммита */
-.pop { position: static; margin: var(--sp-2) auto 0; padding: var(--sp-2); width: min(240px, 100%); }   /* в потоке под полосой мира: не перекрывает действие и панель */
+.pop { position: static; margin: var(--sp-2) auto 0; padding: var(--sp-2); width: min(240px, 100%); }   
 .pop[hidden] { display: none; }
 .pop svg { width: 100%; height: auto; }
 .pop p { margin: var(--sp-1) 0 0; font-size: var(--fs-small); }
-
-/* плашка "есть на другом языке" */
 .banner { display: flex; gap: var(--sp-3); align-items: center; justify-content: space-between; padding: 8px var(--gutter); font-size: var(--fs-small); border-bottom: 2px dashed var(--line-soft); }
 .banner[hidden] { display: none; }
 .banner button { background: none; border: 0; cursor: pointer; min-width: var(--tap); min-height: var(--tap); font-size: 1.375rem; }
-
-/* финал */
 .phrase { padding: 14px 18px; margin: var(--sp-3) 0; }
 .done-list { padding-left: 1.2em; }
 .more > summary { cursor: pointer; min-height: var(--tap); display: inline-flex; align-items: center; font-weight: 600; }
-
-/* подвал и страницы-хабы */
 .foot { margin: var(--sp-8) 0 0; padding: var(--sp-6) max(var(--gutter), calc((100% - var(--wrap)) / 2)) var(--sp-7); border-top: 2px dashed var(--line-soft); font-size: var(--fs-link); color: var(--ink-2); }
 .foot-in { max-width: var(--wrap); }
 .foot a { color: var(--ink); }
 .foot p { margin: 0 0 var(--sp-2); }
-/* подвал v2: строка канала крупнее и первой, группы "Сайт" и "Спасибо", один абзац прав мелко */
 .foot-cta { font-size: var(--fs-lead); font-weight: 600; margin: 0 0 var(--sp-5); }
 .foot-groups { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: var(--sp-2) var(--sp-8); margin: 0 0 var(--sp-5); }
 .foot-h { font-weight: 600; color: var(--ink-2); margin: 0; }
@@ -553,9 +447,7 @@ html:not(.js) button, html:not(.js) [data-js] { display: none !important; }
 .page h1 { font-family: var(--font-hand); font-weight: 700; font-size: var(--fs-h1); line-height: var(--lh-tight); margin: 0 0 var(--sp-4); }
 .cards { display: grid; gap: var(--sp-4); margin: var(--sp-5) 0; padding: 0; list-style: none; }
 .cards li { padding: var(--sp-4) var(--sp-5); }
-.cards h2 { font-family: var(--font-text); font-weight: 600; font-size: var(--fs-lead); line-height: 1.3; margin: 0 0 var(--sp-2); }   /* заголовок карточки - Golos 600 */
-
-/* ---------- телефон: своя компоновка ---------- */
+.cards h2 { font-family: var(--font-text); font-weight: 600; font-size: var(--fs-lead); line-height: 1.3; margin: 0 0 var(--sp-2); }   
 @media (max-width: 760px) {
   .screen, .screen.l-workshop { grid-template-columns: minmax(0, 1fr); grid-template-areas: "q" "text" "scene" "cap" "act" "tz"; padding: var(--sp-4) var(--gutter) var(--sp-5); }
   .screen.l-story > .scene.n2, .screen.l-story > .scene.n3 { grid-template-columns: minmax(0, 1fr); }
@@ -567,27 +459,21 @@ html:not(.js) button, html:not(.js) [data-js] { display: none !important; }
   .frame { gap: var(--sp-1); }
   .menu { left: var(--gutter); right: var(--gutter); }
 }
-
-/* исходы прогона агента: без JS виден исход по умолчанию (успех), с JS - выбранный */
 html:not(.js) [data-outcome]:not([data-default]) { display: none; }
 .js [data-outcome]:not(.on) { display: none; }
-.busy .act, .busy .tz { pointer-events: none; }    /* ввод закрыт, пока агент выполняет */
-.busy [data-svc="back"] { pointer-events: auto; } /* кроме "Шаг назад": он ставит конечный кадр */
+.busy .act, .busy .tz { pointer-events: none; }    
+.busy [data-svc="back"] { pointer-events: auto; } 
 .answer { padding-left: 1.4em; margin: var(--sp-2) 0; }
 .answer li { margin-bottom: var(--sp-2); }
 .frame a { display: inline-flex; align-items: center; min-height: var(--tap); }
-/* ссылки в тексте: цель 44 px полями сверху и снизу; inline-block, не inline-flex - во flex пропадал пробел перед <code> ("словуdeleted") */
-.foot a, .cta, .tz-link, .page p a, .page .note a { display: inline-block; padding-block: 10px; padding-block: max(0px, calc((var(--tap) - 1lh) / 2 + 1px)); }   /* +1px: без запаса выходило 43.99 */
+.foot a, .cta, .tz-link, .page p a, .page .note a { display: inline-block; padding-block: 10px; padding-block: max(0px, calc((var(--tap) - 1lh) / 2 + 1px)); }   
 .world.small svg.strip { max-width: 460px; }
 .screen h2:focus { outline: none; }
-/* цели нажатия от 44 px и кегли от 15 px (gate screens) */
 .skip, .banner a, .cards h2 a, .sg-mode a { display: inline-flex; align-items: center; min-height: var(--tap); }
 .more > summary { padding-right: var(--sp-4); min-width: var(--tap); }
 .term code, pre code { font-size: 1em; }
 figure.world { margin: 0; }
-.screen { scroll-margin-top: var(--frame-h); } /* якорь #s-... не уезжает под липкую рамку */
-
-/* ---------- v2: ставка кнопками, отчёт с тапаемой строкой, Source Control, слоты-кнопки, финал, результат ---------- */
+.screen { scroll-margin-top: var(--frame-h); } 
 .bets { display: grid; gap: var(--sp-3); margin: var(--sp-3) 0; }
 .bet-btn { font-weight: 600; font-size: var(--fs-ui); line-height: 1.3; min-height: var(--tap); padding: 10px 16px; text-align: left; border: 0; background: var(--paper); cursor: pointer; transition: transform var(--t-press) var(--ease-out); }
 .bet-btn:active { transform: scale(.97); }
@@ -625,26 +511,22 @@ html:not(.js) .say-line { display: none !important; }
 .pulse-once { animation: pulse .9s var(--ease-out) 1; }
 .frame-link { font-size: var(--fs-link); font-weight: 600; text-decoration: none; white-space: nowrap; }
 .frame .title { flex: 1; }
-/* хаб */
-/* ---------- хаб v2 (главы/00-hub/СЦЕНАРИЙ-v2.md) ---------- */
-/* компьютер: сетка 12 колонок, первый экран 7/5, главы 7 и "Мои фразы" 5; телефон - стопка, фразы после первого экрана, если есть */
-.hub { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--sp-8); grid-template-areas: "top top" "ch ph" "why why"; }
+.hub { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto auto 1fr; column-gap: var(--sp-8); grid-template-areas: "top top" "ch ph" "ch why"; }
 .hub-top { grid-area: top; display: grid; grid-template-columns: subgrid; grid-template-areas: "head art" "go art" "hooks hooks"; grid-template-rows: auto 1fr auto; align-items: start; margin: 0 0 var(--sp-9); }
 .hub-head { grid-area: head; }
 .hub-go { grid-area: go; margin-top: var(--sp-5); }
 .hub-hooks { grid-area: hooks; }
 .hub-art { grid-area: art; }
-/* карточки "Было такое?": на компьютере 3 колонки, вопрос сверху, ссылка прижата к низу */
 @media (min-width: 761px) {
   .hub-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
   .hub-cards li { display: flex; }
   .hub-cards a { flex-direction: column; justify-content: space-between; align-items: flex-start; width: 100%; gap: var(--sp-3); padding: var(--sp-4); }
-  .hub-cards li a span { white-space: normal; }
   .hub-cards li a b { overflow-wrap: anywhere; }
 }
 .hub-ch { grid-area: ch; }
 .hub-ph { grid-area: ph; }
-.hub-why { grid-area: why; margin-top: var(--sp-8); }
+.hub-why { grid-area: why; margin-top: var(--sp-8); align-self: start; }
+.hub-why h2.hw { margin-top: 0; }
 .hub-why p { max-width: var(--measure); }
 .hub h1 { margin: 0 0 var(--sp-3); }
 .hub h2.hw { font-size: var(--fs-h2); line-height: 1.15; margin: 0 0 var(--sp-4); }
@@ -652,16 +534,13 @@ html:not(.js) .say-line { display: none !important; }
 .hub .lead { color: var(--ink-2); margin: 0; max-width: var(--measure); }
 .hub-cards { list-style: none; padding: 0; margin: 0 0 var(--sp-5); display: grid; gap: var(--sp-2); }
 .hub-cards li { padding: 0; }
-/* карточки тише кнопки: тонкая рамка --line-soft; на компьютере в одну строку - вопрос слева, ссылка справа */
 .hub-cards a { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); align-items: baseline; justify-content: space-between; padding: var(--sp-3) var(--sp-4); text-decoration: none; min-height: var(--tap); box-sizing: border-box; }
-.hub-cards a span { white-space: nowrap; }   /* в одну строку, если влезает: вопрос слева, ссылка справа; не влезает - ссылка строкой ниже */
 .hub-cards a.sk::before { border-color: var(--line-soft); }
 .hub-cards b { font-weight: 600; }
 .hub-cards a span { color: var(--ink-2); font-size: var(--fs-link); font-weight: 600; text-decoration: underline; text-decoration-color: var(--line-soft); text-underline-offset: 4px; }
 .hub-cards a:hover span, .hub-cards a:focus-visible span { color: var(--ink); text-decoration-color: currentColor; text-decoration-thickness: 2px; }
 .hub-cards a:hover { background: var(--fill); }
 .promise { margin: 0 0 var(--sp-4); max-width: var(--measure); }
-/* блок кнопки (плейтест 29.11): кнопка, под ней "экран K из M" и полоса, тихая ссылка последней; в состоянии new тихая ссылка рядом с кнопкой */
 .hub-cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-5); }
 .hub-cta .acts { display: contents; }
 .hub-cta [data-hub-btn] { order: 1; }
@@ -669,7 +548,6 @@ html:not(.js) .say-line { display: none !important; }
 .hub-cta .hub-bar { order: 3; flex-basis: 100%; }
 .hub-cta [data-hub-quiet] { order: 4; }
 .hub-cta:not([data-state="new"]) [data-hub-quiet] { flex-basis: 100%; }
-/* глава пройдена: обещание про фразу уже не нужно */
 .hub-go:has(.hub-cta[data-state="next"]) .promise, .hub-go:has(.hub-cta[data-state="allDone"]) .promise { display: none; }
 .hub-cta .quiet { color: var(--ink-2); font-size: var(--fs-link); font-weight: 600; display: inline-block; padding-block: max(0px, calc((var(--tap) - 1lh) / 2 + 1px)); }
 .hub-cta .quiet:hover { color: var(--ink); }
@@ -679,7 +557,6 @@ html:not(.js) .say-line { display: none !important; }
 .hub-bar[hidden] { display: none; }
 .hub-art { align-self: center; }
 .hub-art svg { width: 100%; height: auto; }
-/* главы */
 .part-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; }
 .part-head p { margin: 0; }
 .part-head .small, .part2.small { color: var(--ink-2); font-size: var(--fs-small); }
@@ -705,10 +582,12 @@ html:not(.js) .say-line { display: none !important; }
 .soon.sk::before { border-style: dashed; border-color: var(--mute); }
 .soon-h { font-weight: 600; color: var(--ink-2); margin: 0 0 var(--sp-2); }
 .soon-list { columns: 2; column-gap: var(--sp-6); margin: 0 0 var(--sp-3); padding-left: 1.8em; color: var(--ink-2); }
-.soon-list li { margin: 0 0 var(--sp-1); break-inside: avoid; }
-.soon p { margin: 0; }
+.soon-list li { margin: 0 0 var(--sp-2); break-inside: avoid; }
+.soon-t { display: block; color: var(--ink); font-weight: 600; }
+.soon-p { display: block; font-size: var(--fs-small); }
+.soon { scroll-margin-top: var(--frame-h); }
+.foot-lead { margin: 0 0 var(--sp-1); color: var(--ink-2); max-width: var(--measure); }
 .part2 { margin: 0; }
-/* мои фразы */
 .ph-empty svg { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 0 var(--sp-3); }
 .ph-empty[hidden], .ph-list[hidden] { display: none; }
 .ph-empty p { color: var(--ink-2); margin: 0; max-width: 36ch; }
@@ -720,29 +599,26 @@ html:not(.js) .say-line { display: none !important; }
 button.link { background: none; border: 0; padding: 0; min-height: var(--tap); font: inherit; font-weight: 600; font-size: var(--fs-link); color: var(--ink); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 button.link[hidden] { display: none; }
 .ph .hint { margin: 0; min-height: 0; }
-/* тёмная тема: рамка жёлтой кнопки --pin, чтобы кнопка перевешивала карточки */
 [data-theme="dark"] .btn.primary::before { border-color: var(--pin); }
 @media (max-width: 760px) {
-  .hub { grid-template-columns: minmax(0, 1fr); column-gap: 0; grid-template-areas: "top" "ch" "ph" "why"; }
+  .hub { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; column-gap: 0; grid-template-areas: "top" "ch" "ph" "why"; }
   .hub.has-phrases { grid-template-areas: "top" "ph" "ch" "why"; }
   .hub-top { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "hooks" "go" "art"; grid-template-rows: none; margin-bottom: var(--sp-8); }
   .hub-go { margin-top: 0; }
-  /* возврат на телефоне: "Продолжить" выше карточек "Было такое?" (плейтест 29.11) */
+  
   .hub-top:has(.hub-cta:not([data-state="new"])) { grid-template-areas: "head" "go" "hooks" "art"; }
   .hub-top:has(.hub-cta:not([data-state="new"])) .hub-go { margin-top: var(--sp-5); }
   .hub-ph { margin-top: var(--sp-8); }
   .hub.has-phrases .hub-ph { margin: 0 0 var(--sp-8); }
   .hub-cards a { display: grid; }
-  .hub-cards a span { white-space: normal; }
   .soon-list { columns: 1; }
 }
-/* /stop/: колонка 680 px, но левый край тот же, что у рамки */
 [data-place="stop"] { max-width: 680px; }
 .stop-head { display: grid; gap: var(--sp-4); }
 .stop-art { display: none; }
 .rule-box { padding: var(--sp-3) var(--sp-4); margin: var(--sp-4) 0; }
 .cases { display: grid; gap: var(--sp-2); margin: var(--sp-4) 0; }
-.case { display: block; min-height: var(--tap); padding: 10px 14px; text-decoration: none; font-weight: 600; }   /* block, не flex: во flex пропадает пробел перед <code> */
+.case { display: block; min-height: var(--tap); padding: 10px 14px; text-decoration: none; font-weight: 600; }   
 .case-sec { margin: var(--sp-6) 0; scroll-margin-top: var(--frame-h); }
 .case-sec h2 { font-size: var(--fs-h2); line-height: 1.2; margin: 0 0 var(--sp-3); font-family: var(--font-text); font-weight: 600; }
 .case-sec h3 { font-size: var(--fs-body); margin: var(--sp-3) 0 var(--sp-2); }
@@ -752,26 +628,16 @@ button.link[hidden] { display: none; }
 .page h1 { font-size: var(--fs-h1); }
 @media (min-width: 761px) { .stop-art { display: block; max-width: 280px; } .stop-head { grid-template-columns: 1fr auto; align-items: center; } }
 @media (max-width: 760px) {
-  .hub-art { display: none; }   /* рисунка над сгибом на телефоне нет */
+  .hub-art { display: none; }   
   .scp-row, .twin { grid-template-columns: minmax(0, 1fr); }
 }
-/* цели от 44 px у отдельных ссылок страниц, моно не мельче текста (gate screens) */
-/* .page p a, .page .note a - см. выше, inline-block с полями */
 .page code, .text code, .cap code { font-size: 1em; }
 code.nw { white-space: nowrap; }
-
-/* ---------- глава 01 v2: агент между мирами, отчёт на сцене, карточка-картинка ---------- */
-/* мир "agent" (вайбкодеры по краям, агент в центре) идёт над двумя мирами во всю ширину; на телефоне - первым в стопке */
 .screen.l-story > .scene.has-duo > .world.duo { grid-column: 1 / -1; max-width: 520px; }
-/* отчёт нарисован облаком на сцене: текст под сценой остаётся для скринридера и для страницы без JS */
 .js .say.scene-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; padding: 0; }
-/* одна реакция у двух целей (01.2): вторая копия не показывается, если первая уже видна */
 .cap .react.on ~ .react.on[data-dup] { display: none; }
 .card-img { display: block; width: 100%; max-width: 560px; height: auto; margin: var(--sp-3) 0; }
-/* хаб: облако агента той же ширины, что сцена под ним, иначе хвост не попадает в агента */
 .hub-art > svg:first-child { max-width: 460px; display: block; }
-
-/* слоты и плитки 01.9 - перенесено из концепт/рисунки-ch01-v2/pieces.css (slots3), 28.11 */
 .slots3 { list-style: none; margin: var(--sp-3) 0; padding: 0; display: grid; gap: var(--sp-3); }
 .slot3 { display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: var(--sp-3); align-items: start; }
 .slot3-n { position: relative; width: 32px; height: 32px; margin-top: 10px; display: inline-flex; align-items: center; justify-content: center;
@@ -780,30 +646,23 @@ code.nw { white-space: nowrap; }
 .slot3-body { min-width: 0; }
 .slot3-box { width: 100%; min-height: 52px; display: flex; align-items: center; text-align: left; padding: 10px 14px; border: 0; background: var(--paper);
   font-family: var(--font-text); font-weight: 600; font-size: var(--fs-ui); line-height: 1.3; color: var(--ink); }
-/* дальше по очереди: пустой пунктир, ниже ростом */
 .slot3.is-empty .slot3-box { min-height: 44px; }
 .slot3.is-empty .slot3-box::before { border-style: dashed; border-color: var(--mute); }
-/* активный: жирный пунктир чернилами, номер залит, плитки под ним */
 .slot3.is-active .slot3-n { background: var(--ink); color: var(--paper); }
 .slot3.is-active .slot3-n::before { border-color: var(--ink); }
 .slot3.is-active .slot3-box { color: var(--ink-2); font-weight: 400; }
 .slot3.is-active .slot3-box::before { border: 3px dashed var(--ink); }
-/* заполненный: сплошная рамка, тап возвращает плитку */
 .slot3.is-filled .slot3-n { color: var(--ink); }
 .slot3.is-filled .slot3-n::before { border-color: var(--ink); }
-/* фон --fill отличает уложенную плитку от плиток на выбор (те на бумаге) */
 .slot3.is-filled .slot3-box { background: var(--fill); cursor: pointer; transition: transform var(--t-press) var(--ease-out), background-color var(--t-ui) var(--ease-out); }
 .slot3.is-filled .slot3-box:hover { background: var(--line-soft); }
 .slot3.is-filled .slot3-box:active { transform: scale(.97); }
-.slot3.is-filled.just .slot3-box { animation: slotin var(--t-ui) var(--ease-out) both; }
 @keyframes slotin { from { transform: scale(.96); opacity: .4; } }
-/* прогон: ввод закрыт, всё приглушено */
 .slots3.is-busy .slot3-box { color: var(--ink-2); cursor: default; }
 .slots3.is-busy .slot3-box, .slots3.is-busy .slot3-box:hover { background: var(--paper); }
 .slots3.is-busy .slot3-box::before { border-color: var(--mute); }
 .slots3.is-busy .slot3-n { color: var(--ink-2); background: none; }
 .slots3.is-busy .slot3-n::before { border-color: var(--mute); }
-/* плитки */
 .tiles3 { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-2) 0 var(--sp-1); }
 .tile3 { min-height: var(--tap); padding: 9px 14px; border: 0; background: var(--paper); cursor: pointer; text-align: left;
   font-family: var(--font-text); font-weight: 600; font-size: var(--fs-ui); line-height: 1.3; color: var(--ink);
@@ -815,12 +674,7 @@ code.nw { white-space: nowrap; }
   .slot3 { grid-template-columns: 30px minmax(0, 1fr); column-gap: var(--sp-2); }
   .slot3-n { width: 30px; height: 30px; }
 }
-
-.btn.primary[disabled] { background: var(--paper); }   /* после хода жёлтая гаснет: жёлтое - то, что нажимать сейчас */
-
-/* ---------- компьютер: вертикальный ритм под окно 1440x900 (плейтест 01, 29.11) ----------
-   Главное действие и тизер 01.1, 01.3, 01.9 должны помещаться над сгибом. Телефон не трогаем: правила только от 761 px.
-   Одиночный мир сужен до 500 px (масштаб 1.19, у телефона .85) - сцена ниже на 46 px, кегли в SVG выше канона. */
+.btn.primary[disabled] { background: var(--paper); }   
 @media (min-width: 761px) {
   .screen { padding-top: var(--sp-3); padding-bottom: var(--sp-5); }
   .screen .meta { margin-bottom: 0; }
@@ -834,11 +688,6 @@ code.nw { white-space: nowrap; }
   .service { margin-top: var(--sp-2); }
   .cap-line { margin: var(--sp-1) 0; }
 }
-
-/* ---------- раскрывашка <summary>: плюс в рамке от руки, открыта - минус (D2, чернила) ----------
-   Разметка сборки: <summary><span class="mk" data-mk>+</span> текст</summary>, runtime меняет знак на "-".
-   Знак рисуется здесь, по [open], буква внутри прозрачная (кегль не нулевой - гейт fontsize): верно и без JS.
-   Родной треугольник браузера убран: он из другого стиля. */
 details > summary:has(> .mk) { list-style: none; cursor: pointer; gap: var(--sp-2); }
 details > summary:has(> .mk)::-webkit-details-marker { display: none; }
 summary > .mk { position: relative; flex: none; display: inline-block; width: 20px; height: 20px; margin-right: 2px; vertical-align: -4px;
@@ -850,12 +699,10 @@ summary > .mk::after { width: 2px; height: 10px; margin: -5px 0 0 -1px; }
 details[open] > summary > .mk::after { display: none; }
 details > summary:has(> .mk):hover { color: var(--ink); }
 details > summary:has(> .mk):active > .mk { transform: scale(.88); }
-.nw { white-space: nowrap; }   /* стрелка тизера с предыдущим словом не рвётся */
+.nw { white-space: nowrap; }   
+.ar { display: inline-block; width: 1.45em; height: .78em; margin-left: .1em; vertical-align: -.08em; background: currentColor; --ar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 18' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M2 10c4-2 8-3 13-2s8 1 13-0'/%3E%3Cpath d='M22 3c2 1 5 3 7 5-2 2-5 4-6 7'/%3E%3C/svg%3E"); -webkit-mask: var(--ar) center / contain no-repeat; mask: var(--ar) center / contain no-repeat; }
 .no-count { gap: var(--sp-2); cursor: pointer; }
-.no-count input { width: var(--tap); height: var(--tap); margin: 0; accent-color: var(--ink); }   /* цель нажатия 44 px */
-
-/* ---------- типографика 29.11 (КАНОН 6, "Типографика 29.11") ----------
-   Текст: Golos 400, строка не длиннее 62ch. Тизер на телефоне - во всю ширину, текст слева. */
+.no-count input { width: var(--tap); height: var(--tap); margin: 0; accent-color: var(--ink); }   
 .page p, .page li, .screen .text, .screen .cap { max-width: var(--measure); }
 .tz .tz-link { text-align: left; }
 @media (max-width: 760px) { .tz .tz-link { width: 100%; } }
